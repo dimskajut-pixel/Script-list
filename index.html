@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Script Copy System with Key</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #050505;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .bg-glow {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: #00d2ff;
+            filter: blur(150px);
+            opacity: 0.1;
+            z-index: -1;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Key System UI */
+        #key-interface {
+            text-align: center;
+            background: #111;
+            padding: 30px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
+        }
+
+        #key-input {
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #00d2ff;
+            background: #000;
+            color: white;
+            text-align: center;
+            outline: none;
+            margin-bottom: 15px;
+            width: 80%;
+        }
+
+        #submit-btn {
+            padding: 10px 25px;
+            background: linear-gradient(45deg, #00d2ff, #3a7bd5);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* Script UI (Hidden by default) */
+        #content-interface {
+            display: none;
+            width: 100%;
+            max-width: 700px;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h2 {
+            color: #00d2ff;
+            text-shadow: 0 0 15px rgba(0, 210, 255, 0.5);
+        }
+
+        .script-container {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .key-box {
+            background: #111;
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid #333;
+            position: relative;
+            transition: 0.3s;
+        }
+
+        .key-box:hover {
+            border-color: #00d2ff;
+            box-shadow: 0 0 20px rgba(0, 210, 255, 0.2);
+        }
+
+        .script-text {
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #ccc;
+            word-break: break-all;
+            margin: 0;
+            padding-right: 40px;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #00d2ff;
+            font-size: 1.3rem;
+            cursor: pointer;
+        }
+
+        #toast-container {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+    <audio id="snd-money" src="https://www.soundjay.com/misc/sounds/cash-register-05.mp3"></audio>
+    <audio id="snd-success" src="https://www.soundjay.com/misc/sounds/cash-register-05.mp3"></audio>
+
+    <div id="key-interface">
+        <h3>ENTER KEY</h3>
+        <input type="text" id="key-input" placeholder="Masukkan Kunci...">
+        <br>
+        <button id="submit-btn" onclick="checkKey()">SUBMIT</button>
+        <p id="error-msg" style="color: red; font-size: 0.8rem; margin-top: 10px; display: none;">Kunci Salah!</p>
+    </div>
+
+    <div id="content-interface">
+        <h2>MY SCRIPT LIST</h2>
+        <div class="script-container">
+            <div class="key-box">
+                <button class="copy-btn" onclick="salinTeks(this)"><i class="far fa-copy"></i></button>
+                <p class="script-text">loadstring(game:HttpGet("https://rawscripts.net/raw/NOLI-Forsaken-Op-script-Auto-Farm-and-more-49047"))()</p>
+            </div>
+            <div class="key-box">
+                <button class="copy-btn" onclick="salinTeks(this)"><i class="far fa-copy"></i></button>
+                <p class="script-text">loadstring(game:HttpGet("https://rawscripts.net/raw/Evade-Xiaorise-X-Hub-96691"))()</p>
+            </div>
+            <div class="key-box">
+                <button class="copy-btn" onclick="salinTeks(this)"><i class="far fa-copy"></i></button>
+                <p class="script-text">loadstring(game:HttpGet("https://rawscripts.net/raw/Fish-It!-Chloe-x-new-keyless-79332"))()</p>
+            </div>
+            <div class="key-box">
+                <button class="copy-btn" onclick="salinTeks(this)"><i class="far fa-copy"></i></button>
+                <p class="script-text">loadstring(game:HttpGet("https://rawscripts.net/raw/G666-Forsaken-Reupload-of-Sigmasaken-KEYLESS-62675"))()</p>
+            </div>
+            <div class="key-box">
+                <button class="copy-btn" onclick="salinTeks(this)"><i class="far fa-copy"></i></button>
+                <p class="script-text">loadstring(game:HttpGet("https://singularitybywxrp.onrender.com/api/loader.lua"))()</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        const moneySound = document.getElementById('snd-money');
+        const successSound = document.getElementById('snd-success');
+
+        function checkKey() {
+            const input = document.getElementById('key-input').value;
+            const errorMsg = document.getElementById('error-msg');
+            
+            if (input.toLowerCase() === "ok") {
+                successSound.play();
+                document.getElementById('key-interface').style.display = 'none';
+                document.getElementById('content-interface').style.display = 'flex';
+                // Membuat body scrollable setelah key benar
+                document.body.style.justifyContent = 'flex-start';
+            } else {
+                errorMsg.style.display = 'block';
+                setTimeout(() => { errorMsg.style.display = 'none'; }, 2000);
+            }
+        }
+
+        function salinTeks(btn) {
+            moneySound.currentTime = 0;
+            moneySound.play();
+            
+            const teks = btn.parentElement.querySelector('.script-text').innerText;
+            
+            navigator.clipboard.writeText(teks).then(() => {
+                if (navigator.vibrate) navigator.vibrate(50);
+
+                const toast = document.createElement("div");
+                toast.innerText = "Script Copied!";
+                
+                Object.assign(toast.style, {
+                    backgroundColor: "#ffd700",
+                    color: "#000",
+                    padding: "10px 25px",
+                    borderRadius: "50px",
+                    fontWeight: "bold",
+                    marginBottom: "10px",
+                    boxShadow: "0 0 20px rgba(255,215,0,0.5)",
+                    transition: "all 0.4s ease",
+                    opacity: "0",
+                    textAlign: "center"
+                });
+
+                const container = document.getElementById("toast-container");
+                container.appendChild(toast);
+                
+                setTimeout(() => { toast.style.opacity = "1"; }, 10);
+                setTimeout(() => {
+                    toast.style.opacity = "0";
+                    setTimeout(() => { toast.remove(); }, 400);
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
+
